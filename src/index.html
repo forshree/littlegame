@@ -1,0 +1,744 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff1f5">
+  <title>A Little Surprise for Hero 💗</title>
+
+  <style>
+    :root {
+      --pink: #f3a6bd;
+      --deep-pink: #d95f8b;
+      --light-pink: #fff1f5;
+      --cream: #fffaf2;
+      --text: #754b5b;
+      --green: #c8dfc0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at top left, #ffe1eb 0, transparent 45%),
+        linear-gradient(145deg, #fff9f1, #ffeef4, #fff7ef);
+      text-align: center;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .page {
+      width: min(100% - 28px, 650px);
+      margin: auto;
+      padding: 40px 0 55px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-label {
+      display: inline-block;
+      padding: 8px 15px;
+      border: 1px solid #f4c8d6;
+      border-radius: 30px;
+      background: #ffffffa8;
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--deep-pink);
+    }
+
+    h1 {
+      margin: 22px 0 10px;
+      font-family: Georgia, serif;
+      font-size: clamp(38px, 9vw, 62px);
+      font-weight: normal;
+      line-height: 1.1;
+      color: #bd6686;
+    }
+
+    h1 span {
+      display: block;
+      color: #e49bb3;
+      font-style: italic;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      line-height: 1.8;
+      max-width: 450px;
+      margin: 15px auto 22px;
+      color: #8e6574;
+    }
+
+    .envelope {
+      width: 130px;
+      height: 92px;
+      margin: 28px auto 22px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #f5c1d1, #e9a2ba);
+      box-shadow: 0 15px 30px #cc77952c;
+      transform: rotate(-4deg);
+      animation: envelopeFloat 3s ease-in-out infinite;
+    }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #f9d7e1;
+      clip-path: polygon(0 0, 100% 0, 50% 57%);
+      border-radius: 9px 9px 0 0;
+    }
+
+    .envelope span {
+      position: relative;
+      z-index: 1;
+      font-size: 35px;
+      margin-top: 28px;
+    }
+
+    @keyframes envelopeFloat {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-9px) rotate(2deg); }
+    }
+
+    button {
+      border: none;
+      border-radius: 30px;
+      padding: 13px 23px;
+      background: linear-gradient(135deg, #e99bb5, #d96f96);
+      color: white;
+      font-weight: bold;
+      font-size: 14px;
+      box-shadow: 0 7px 18px #d96f9638;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px #d96f9645;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:focus-visible,
+    .memory-card:focus-visible {
+      outline: 3px solid #a84e72;
+      outline-offset: 4px;
+    }
+
+    #game {
+      display: none;
+      margin: 28px auto 0;
+      padding: 23px 16px;
+      border: 1px solid #f6d8e2;
+      border-radius: 25px;
+      background: #ffffffb8;
+      box-shadow: 0 14px 40px #b66a8310;
+      animation: appear 0.5s ease both;
+    }
+
+    #game.visible {
+      display: block;
+    }
+
+    #game h2 {
+      margin: 0 0 8px;
+      font-family: Georgia, serif;
+      font-size: 27px;
+      font-weight: normal;
+      color: #bc6b88;
+    }
+
+    .game-instructions {
+      margin: 8px 0 18px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .game-stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 360px;
+      margin: 0 auto 16px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #a55c78;
+    }
+
+    #memoryGrid {
+      width: min(100%, 360px);
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      perspective: 900px;
+    }
+
+    .memory-card {
+      width: 100%;
+      aspect-ratio: 1;
+      min-width: 0;
+      padding: 0;
+      position: relative;
+      border: none;
+      border-radius: 15px;
+      background: transparent;
+      box-shadow: none;
+      perspective: 700px;
+    }
+
+    .card-inner {
+      position: absolute;
+      inset: 0;
+      border-radius: 15px;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(.2,.7,.2,1);
+    }
+
+    .memory-card.flipped .card-inner,
+    .memory-card.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-back,
+    .card-face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .card-back {
+      border: 1px solid #f0c4d3;
+      background: linear-gradient(145deg, #f9dce6, #f2c1d2);
+      color: #b96584;
+      font-size: 28px;
+      box-shadow: 0 4px 10px #b96d8710;
+    }
+
+    .card-face {
+      transform: rotateY(180deg);
+      border: 1px solid #f1cfda;
+      background: #fffaf6;
+      font-size: clamp(25px, 7vw, 37px);
+      box-shadow: 0 4px 12px #b96d8710;
+    }
+
+    .memory-card.matched .card-face {
+      background: #eaf4e6;
+      border-color: #c8dfc0;
+    }
+
+    .memory-card:disabled {
+      opacity: 1;
+      cursor: default;
+    }
+
+    #gameStatus {
+      min-height: 23px;
+      margin: 17px 0 5px;
+      font-size: 13px;
+      color: #9d5d77;
+    }
+
+    #unlock {
+      display: none;
+      margin-top: 24px;
+      padding: 20px 12px;
+      border-top: 1px dashed #edc2d1;
+      animation: appear 0.7s ease both;
+    }
+
+    #unlock.visible {
+      display: block;
+    }
+
+    .win-emoji {
+      font-size: 37px;
+      margin-bottom: 10px;
+    }
+
+    #unlock p {
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    #letter {
+      display: none;
+      margin: 28px auto 0;
+      padding: clamp(23px, 6vw, 38px);
+      border: 1px solid #f3d5dd;
+      border-radius: 8px;
+      background:
+        linear-gradient(#fffdf9ee, #fffdf9ee),
+        repeating-linear-gradient(
+          transparent,
+          transparent 31px,
+          #f7dce4 32px
+        );
+      box-shadow: 0 18px 45px #ad71821c;
+      text-align: left;
+      animation: appear 0.8s ease both;
+    }
+
+    #letter.show {
+      display: block;
+    }
+
+    .letter-label {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #c17c94;
+      text-transform: uppercase;
+    }
+
+    #letter h2 {
+      text-align: center;
+      margin: 17px 0 24px;
+      font-family: Georgia, serif;
+      font-size: 31px;
+      font-weight: normal;
+      color: #c16e8b;
+    }
+
+    #letter p {
+      font-size: 14px;
+      line-height: 2;
+      color: #805767;
+    }
+
+    #letter .signoff {
+      margin-top: 24px;
+      text-align: center;
+      font-family: Georgia, serif;
+      font-size: 19px;
+      font-style: italic;
+      color: #c16e8b;
+    }
+
+    .footer {
+      margin-top: 32px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #b88b99;
+    }
+
+    #sparkles,
+    #hearts {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    #sparkles {
+      z-index: 0;
+    }
+
+    #hearts {
+      z-index: 5;
+    }
+
+    .sparkle {
+      position: absolute;
+      color: #e9a3bb;
+      opacity: 0.65;
+      animation: twinkle 3s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(.7) rotate(0); }
+      50% { opacity: 0.85; transform: scale(1.15) rotate(25deg); }
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -40px;
+      animation: floatUp linear forwards;
+      opacity: 0;
+    }
+
+    @keyframes floatUp {
+      10% { opacity: .8; }
+      100% {
+        transform: translateY(-110vh) rotate(35deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 380px) {
+      .page {
+        width: calc(100% - 20px);
+        padding-top: 28px;
+      }
+
+      #game {
+        padding: 18px 10px;
+      }
+
+      #memoryGrid {
+        gap: 7px;
+      }
+
+      .card-back,
+      .card-face {
+        border-radius: 12px;
+      }
+
+      .game-stats {
+        font-size: 11px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="sparkles" aria-hidden="true"></div>
+  <div id="hearts" aria-hidden="true"></div>
+
+  <main class="page">
+    <div class="top-label">A LITTLE NEW YEAR SURPRISE ✧</div>
+
+    <h1>
+      Happy New Year
+      <span>Shree ♡</span>
+    </h1>
+
+    <div class="envelope" aria-hidden="true">
+      <span>🎀</span>
+    </div>
+
+    <p class="subtitle">
+      A little surprise for uh baby Shree. 🧸<br>
+      before that thodi masti 😜, let's play a little game! 💗
+    </p>
+
+    <button id="startGame" type="button">Let's Play! 💗</button>
+
+    <section id="game" aria-label="Memory matching game">
+      <h2>Little Memory Game 🧠</h2>
+
+      <p class="game-instructions">
+        Cards flip karo aur matching pairs dhundho! 🌷<br>
+        Saare 6 pairs match karne par aapka surprise unlock hoga.
+      </p>
+
+      <div class="game-stats">
+        <span id="moves">Moves: 0</span>
+        <span id="pairs">Pairs: 0 / 6</span>
+      </div>
+
+      <div id="memoryGrid" aria-label="Memory matching cards"></div>
+
+      <p id="gameStatus" aria-live="polite">
+        You can do it, Baby! 💕
+      </p>
+
+      <div id="unlock">
+        <div class="win-emoji">🎉🧸🎉</div>
+        <h2>You did it, Sexy lady!</h2>
+        <p>
+          Saare pairs mil gaye! Ab aapka little surprise ready hai. 💗
+        </p>
+        <button id="revealButton" type="button">
+          Reveal My Surprise 💌
+        </button>
+      </div>
+    </section>
+
+    <section id="letter" aria-label="New Year letter for Hero">
+      <div class="letter-label">A little note, just for you</div>
+
+      <h2>Dear Shree 💗</h2>
+
+      <p>
+        Happy New Year, together ! 🥹✨
+      </p>
+
+      <p>
+        I hope 2027 aapke liye dher saari khushiyan,
+        cute little moments aur beautiful memories lekar aaye.
+        Aapki pyaari si smile hamesha aise hi bani rahe,
+        bakchodi karo aap, khush rho (mere saath 🤭) aur jo bhi aap
+        dil se chaho, woh dheere-dheere aapki life ka hissa ban jaaye. 🌷
+      </p>
+
+      <p>
+        I just want to say that u r such a sweet baby, 
+        a girl with cute smile, lovely face and an adorable figure 🤭 
+        totally sweet and sexy ka combination, i want to be with uh 
+        till the end somehow I hope this new year brings a totally different 
+        experience for both of us we somehow manage to get what we crave for. 
+        i am here with uh all the time wanted to celebrate this new year with uh
+        but..... i hope we will be choosing each other all the time and I genuinely
+        wish ki aapke aane wala saal bahut achha ho.
+        Apna khayal rakhna, okay baby? 🧸
+      </p>
+
+      <p>
+        May your year be as lovely as the little moments
+        that make you smile. 💕
+      </p>
+
+      <p class="signoff">
+        Happy New Year, cutie Baby! 🎆<br>
+        Sending you lots of good wishes & little hearts ♡
+      </p>
+    </section>
+
+    <div class="footer">
+      MADE WITH A LITTLE EXTRA LOVE · 2027 ♡
+    </div>
+  </main>
+
+  <script>
+    // Decorative sparkles
+    const sparkleBox = document.getElementById("sparkles");
+    const heartsBox = document.getElementById("hearts");
+
+    const sparkleSymbols = ["✧", "✦", "·", "✧", "♡"];
+
+    for (let i = 0; i < 35; i++) {
+      const sparkle = document.createElement("span");
+      sparkle.className = "sparkle";
+      sparkle.textContent =
+        sparkleSymbols[Math.floor(Math.random() * sparkleSymbols.length)];
+
+      sparkle.style.left = Math.random() * 100 + "%";
+      sparkle.style.top = Math.random() * 100 + "%";
+      sparkle.style.fontSize = (10 + Math.random() * 15) + "px";
+      sparkle.style.animationDelay = Math.random() * 4 + "s";
+
+      sparkleBox.appendChild(sparkle);
+    }
+
+    // Floating hearts
+    function makeHearts(count = 12) {
+      const symbols = ["♡", "💗", "💕", "♥", "🌸"];
+
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const heart = document.createElement("span");
+          heart.className = "heart";
+          heart.textContent =
+            symbols[Math.floor(Math.random() * symbols.length)];
+
+          heart.style.left = Math.random() * 95 + "%";
+          heart.style.fontSize = (15 + Math.random() * 18) + "px";
+          heart.style.animationDuration = (4 + Math.random() * 4) + "s";
+
+          heartsBox.appendChild(heart);
+
+          setTimeout(() => heart.remove(), 8500);
+        }, i * 130);
+      }
+    }
+
+    // Memory game
+    const startGame = document.getElementById("startGame");
+    const game = document.getElementById("game");
+    const grid = document.getElementById("memoryGrid");
+    const movesDisplay = document.getElementById("moves");
+    const pairsDisplay = document.getElementById("pairs");
+    const gameStatus = document.getElementById("gameStatus");
+    const unlock = document.getElementById("unlock");
+    const revealButton = document.getElementById("revealButton");
+    const letter = document.getElementById("letter");
+
+    const symbols = ["🧸", "🌷", "🎁", "🐱", "⭐", "🦋"];
+
+    let moves = 0;
+    let matchedPairs = 0;
+    let firstCard = null;
+    let secondCard = null;
+    let locked = false;
+    let gameStarted = false;
+    let messageUnlocked = false;
+    let mismatchTimer = null;
+
+    function shuffleCards(cards) {
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+
+      return cards;
+    }
+
+    function updateStats() {
+      movesDisplay.textContent = "Moves: " + moves;
+      pairsDisplay.textContent = "Pairs: " + matchedPairs + " / 6";
+    }
+
+    function createGame() {
+      clearTimeout(mismatchTimer);
+
+      moves = 0;
+      matchedPairs = 0;
+      firstCard = null;
+      secondCard = null;
+      locked = false;
+      gameStarted = true;
+      messageUnlocked = false;
+
+      unlock.classList.remove("visible");
+      grid.innerHTML = "";
+
+      const cards = shuffleCards([...symbols, ...symbols]);
+
+      cards.forEach((symbol, index) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "memory-card";
+        card.dataset.symbol = symbol;
+        card.setAttribute("aria-label", "Hidden card " + (index + 1));
+
+        card.innerHTML = `
+          <span class="card-inner">
+            <span class="card-back" aria-hidden="true">♡</span>
+            <span class="card-face" aria-hidden="true">${symbol}</span>
+          </span>
+        `;
+
+        card.addEventListener("click", () => flipCard(card));
+        grid.appendChild(card);
+      });
+
+      updateStats();
+      gameStatus.textContent = "You can do it, Hero! 💕";
+    }
+
+    function flipCard(card) {
+      if (
+        !gameStarted ||
+        locked ||
+        card.classList.contains("flipped") ||
+        card.classList.contains("matched")
+      ) {
+        return;
+      }
+
+      card.classList.add("flipped");
+      card.setAttribute("aria-label", card.dataset.symbol);
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      secondCard = card;
+      moves++;
+      updateStats();
+
+      if (firstCard.dataset.symbol === secondCard.dataset.symbol) {
+        firstCard.classList.add("matched");
+        secondCard.classList.add("matched");
+
+        firstCard.disabled = true;
+        secondCard.disabled = true;
+
+        matchedPairs++;
+        updateStats();
+
+        firstCard = null;
+        secondCard = null;
+
+        gameStatus.textContent = "Yay! Ek cute pair mil gaya! ✨";
+
+        if (matchedPairs === symbols.length) {
+          gameStarted = false;
+          gameStatus.textContent =
+            "Perfect! Saare pairs match ho gaye! 🥹💗";
+
+          unlock.classList.add("visible");
+          makeHearts(22);
+        }
+      } else {
+        locked = true;
+        gameStatus.textContent =
+          "Almost! Yaad rakhna aur phir try karna. 🌷";
+
+        mismatchTimer = setTimeout(() => {
+          firstCard.classList.remove("flipped");
+          secondCard.classList.remove("flipped");
+
+          firstCard.setAttribute("aria-label", "Hidden card");
+          secondCard.setAttribute("aria-label", "Hidden card");
+
+          firstCard = null;
+          secondCard = null;
+          locked = false;
+        }, 850);
+      }
+    }
+
+    startGame.addEventListener("click", () => {
+      game.classList.add("visible");
+      startGame.textContent = "Restart Game ↻";
+      createGame();
+
+      game.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
+
+    // Unlock the personal letter after completing the game
+    revealButton.addEventListener("click", () => {
+      if (matchedPairs !== symbols.length || messageUnlocked) {
+        return;
+      }
+
+      messageUnlocked = true;
+      letter.classList.add("show");
+      revealButton.textContent = "Surprise Unlocked 💗";
+      revealButton.disabled = true;
+      revealButton.style.opacity = "0.75";
+
+      makeHearts(35);
+
+      letter.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
+  </script>
+</body>
+</html>
